@@ -280,9 +280,15 @@ bool ControlBoardDriver::getAxisName(int axis, std::string& name)
 
 bool ControlBoardDriver::getJointType(int axis, yarp::dev::JointTypeEnum& type)
 {
-    // TODO integrate with IJointCoupled interface
+    std::lock_guard<std::mutex> lock(m_controlBoardData->mutex);
 
-    type = yarp::dev::JointTypeEnum::VOCAB_JOINTTYPE_REVOLUTE;
+    if (axis < 0 || axis >= m_controlBoardData->physicalJoints.size())
+    {
+        yError() << "Error while getting joint type: axis index out of range";
+        return false;
+    }
+
+    type = m_controlBoardData->physicalJoints.at(axis).jointType;
 
     return true;
 }
